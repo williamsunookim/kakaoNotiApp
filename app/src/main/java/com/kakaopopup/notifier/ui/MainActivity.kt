@@ -8,7 +8,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.InputType
 import android.view.View
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,10 +23,13 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.kakaopopup.notifier.R
 import com.kakaopopup.notifier.data.AppPreferences
 import com.kakaopopup.notifier.databinding.ActivityMainBinding
 import com.kakaopopup.notifier.service.NotificationChannelHelper
+import com.kakaopopup.notifier.service.RoomFilterLogic
 import com.kakaopopup.notifier.service.ServiceState
 import kotlinx.coroutines.launch
 
@@ -87,6 +93,7 @@ class MainActivity : AppCompatActivity() {
         binding.switchEnable.isChecked = preferences.isServiceEnabled
         binding.switchSound.isChecked = preferences.isSoundEnabled
         binding.switchVibration.isChecked = preferences.isVibrationEnabled
+        binding.switchAutoLearn.isChecked = preferences.isAutoLearnEnabled
 
         binding.switchEnable.setOnCheckedChangeListener { _, isChecked ->
             preferences.isServiceEnabled = isChecked
@@ -102,6 +109,14 @@ class MainActivity : AppCompatActivity() {
 
         binding.switchVibration.setOnCheckedChangeListener { _, isChecked ->
             preferences.isVibrationEnabled = isChecked
+        }
+
+        binding.switchAutoLearn.setOnCheckedChangeListener { _, isChecked ->
+            preferences.isAutoLearnEnabled = isChecked
+        }
+
+        binding.btnAddRoom.setOnClickListener {
+            showAddRoomDialog()
         }
 
         binding.rowListenerPermission.setOnClickListener {
@@ -137,8 +152,20 @@ class MainActivity : AppCompatActivity() {
     private fun observeServiceState() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                ServiceState.isListenerConnected.collect {
-                    refreshUi()
+                launch {
+                    ServiceState.isListenerConnected.collect {
+                        refreshUi()
+                    }
+                }
+                launch {
+                    ServiceState.recentRoomNames.collect {
+                        refreshRoomLists()
+                    }
+                }
+                launch {
+                    ServiceState.roomsVersion.collect {
+                        refreshRoomLists()
+                    }
                 }
             }
         }
@@ -198,6 +225,86 @@ class MainActivity : AppCompatActivity() {
             ColorStateList.valueOf(ContextCompat.getColor(this, dotColorRes))
         binding.tvStatusTitle.setText(titleRes)
         binding.tvStatusDesc.setText(descRes)
+
+        refreshRoomLists()
+    }
+
+    private fun refreshRoomLists() {
+        val allowedRooms = preferences.getAllowedRooms()
+        binding.tvAllowedRoomsHeader.text = getString(R.string.label_allowed_rooms, allowedRooms.size)
+
+        binding.chipGroupAllowed.removeAllViews()
+        if (allowedRooms.isEmpty()) {
+            binding.tvAllowedRoomsEmpty.visibility = View.VISIBLE
+            binding.chipGroupAllowed.visibility = View.GONE
+        } else {
+            binding.tvAllowedRoomsEmpty.visibility = View.GONE
+            binding.chipGroupAllowed.visibility = View.VISIBLE
+            allowedRooms.forEach { roomName ->
+                val chip = Chip(this).apply {
+                    text = roomName
+                    isCloseIconVisible = true
+                    isCheckable = false
+                    setOnCloseIconClickListener {
+                        preferences.removeAllowedRoom(roomName)
+                        ServiceState.notifyRoomsChanged()
+                        Toast.makeText(this@MainActivity, R.string.toast_room_removed, Toast.LENGTH_SHORT).show()
+                    }
+                }
+                binding.chipGroupAllowed.addView(chip)
+            }
+        }
+
+        val unallowedRecent = ServiceState.recentRoomNames.value.filter { recent ->
+            allowedRooms.none { allowed -> RoomFilterLogic.matchesName(allowed, recent) }
+        }
+
+        binding.chipGroupRecent.removeAllViews()
+        if (unallowedRecent.isEmpty()) {
+            binding.layoutRecentRooms.visibility = View.GONE
+        } else {
+            binding.layoutRecentRooms.visibility = View.VISIBLE
+            unallowedRecent.forEach { roomName ->
+                val chip = Chip(this).apply {
+                    text = "+ $roomName"
+                    isCheckable = false
+                    setOnClickListener {
+                        preferences.allowRoom(roomName)
+                        ServiceState.notifyRoomsChanged()
+                        Toast.makeText(this@MainActivity, R.string.toast_room_added, Toast.LENGTH_SHORT).show()
+                    }
+                }
+                binding.chipGroupRecent.addView(chip)
+            }
+        }
+    }
+
+    private fun showAddRoomDialog() {
+        val marginPx = (20 * resources.displayMetrics.density).toInt()
+        val editText = EditText(this).apply {
+            hint = getString(R.string.dialog_add_room_hint)
+            inputType = InputType.TYPE_CLASS_TEXT
+            isSingleLine = true
+        }
+        val container = FrameLayout(this).apply {
+            setPadding(marginPx, marginPx / 2, marginPx, 0)
+            addView(editText)
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_add_room_title)
+            .setMessage(R.string.dialog_add_room_message)
+            .setView(container)
+            .setPositiveButton(R.string.dialog_add) { _, _ ->
+                val name = editText.text?.toString()?.trim().orEmpty()
+                if (name.isNotEmpty()) {
+                    preferences.allowRoom(name)
+                    ServiceState.notifyRoomsChanged()
+                    Toast.makeText(this, R.string.toast_room_added, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .show()
     }
 
     private fun updateBadge(

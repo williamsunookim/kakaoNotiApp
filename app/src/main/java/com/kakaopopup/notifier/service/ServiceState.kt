@@ -15,11 +15,50 @@ import kotlinx.coroutines.flow.asStateFlow
 
 object ServiceState {
 
+    private const val MAX_RECENT_ROOMS = 15
+
     private val _isListenerConnected = MutableStateFlow(false)
     val isListenerConnected: StateFlow<Boolean> = _isListenerConnected.asStateFlow()
 
+    /**
+     * 서비스 실행 중 메모리에서만 유지되는 최근 감지 채팅방 이름 목록 (메시지 내용 미포함).
+     */
+    private val _recentRoomNames = MutableStateFlow<List<String>>(emptyList())
+    val recentRoomNames: StateFlow<List<String>> = _recentRoomNames.asStateFlow()
+
+    /**
+     * 허용 채팅방 목록이 변경(자동 학습 포함)될 때 UI 갱신 신호.
+     */
+    private val _roomsVersion = MutableStateFlow(0L)
+    val roomsVersion: StateFlow<Long> = _roomsVersion.asStateFlow()
+
     fun setListenerConnected(connected: Boolean) {
         _isListenerConnected.value = connected
+    }
+
+    @Synchronized
+    fun recordRecentRoom(roomName: String) {
+        val normalized = RoomFilterLogic.normalizeName(roomName)
+        if (normalized.isEmpty()) return
+
+        val updated = _recentRoomNames.value
+            .filterNot { RoomFilterLogic.matchesName(it, normalized) }
+            .toMutableList()
+        updated.add(0, normalized)
+        if (updated.size > MAX_RECENT_ROOMS) {
+            _recentRoomNames.value = updated.take(MAX_RECENT_ROOMS)
+        } else {
+            _recentRoomNames.value = updated
+        }
+    }
+
+    @Synchronized
+    fun clearRecentRooms() {
+        _recentRoomNames.value = emptyList()
+    }
+
+    fun notifyRoomsChanged() {
+        _roomsVersion.value = _roomsVersion.value + 1L
     }
 
     fun isNotificationListenerGranted(context: Context): Boolean {

@@ -24,11 +24,15 @@ class KakaoNotificationListenerService : NotificationListenerService() {
         super.onListenerConnected()
         ServiceState.setListenerConnected(true)
 
-        // 서비스 연결 시점에 이미 알림창에 존재하는 카카오톡 알림 키 동기화
+        // 서비스 연결 시점에 이미 알림창에 존재하는 카카오톡 알림 키 및 채팅방 목록 동기화
         runCatching {
+            val rankingMap = currentRanking
             activeNotifications?.forEach { sbn ->
                 if (sbn.packageName == KakaoMessageParser.KAKAO_TALK_PACKAGE) {
                     activeKakaoKeys.add(sbn.key)
+                    KakaoMessageParser.parseMessage(sbn, rankingMap)?.let { parsed ->
+                        ServiceState.recordRecentRoom(parsed.roomName)
+                    }
                 }
             }
         }
@@ -46,6 +50,7 @@ class KakaoNotificationListenerService : NotificationListenerService() {
 
     override fun onDestroy() {
         ServiceState.setListenerConnected(false)
+        ServiceState.clearRecentRooms()
         deduplicator.clearAll()
         activeKakaoKeys.clear()
         postedIdByKakaoKey.clear()
@@ -58,12 +63,18 @@ class KakaoNotificationListenerService : NotificationListenerService() {
     ) {
         if (sbn == null) return
         if (sbn.packageName != KakaoMessageParser.KAKAO_TALK_PACKAGE) return
-        if (!preferences.isServiceEnabled) return
 
         val wasAlreadyActive = !activeKakaoKeys.add(sbn.key)
         val parsed = KakaoMessageParser.parseMessage(sbn, rankingMap) ?: return
 
-        // 기존 카카오톡 알림이 이미 Heads-up/소리·진동으로 울리고 있다면 중복 팝업 생략
+        // 최근 알림이 온 채팅방 이름을 메모리 목록에 기록 (UI에서 원탭 허용 가능)
+        ServiceState.recordRecentRoom(parsed.roomName)
+
+        if (!preferences.isServiceEnabled) return
+
+        // 기존 카카오톡 알림이 이미 Heads-up/소리·진동으로 울리고 있다면:
+        // 1) 중복 팝업 생략
+        // 2) '알림 켠 채팅방'으로 자동 학습해 이후 PC 카톡 사용 중에도 팝업되도록 등록
         if (KakaoMessageParser.isOriginalNotificationAlerting(sbn, rankingMap, wasAlreadyActive)) {
             deduplicator.recordAlreadyAlerted(
                 notificationKey = parsed.notificationKey,
@@ -72,6 +83,15 @@ class KakaoNotificationListenerService : NotificationListenerService() {
                 messageTimestamp = parsed.messageTimestamp,
                 hasExplicitMessageTimestamp = parsed.hasExplicitMessageTimestamp
             )
+            if (preferences.recordNativeAlertingRoom(parsed.roomName, parsed.shortcutId)) {
+                ServiceState.notifyRoomsChanged()
+            }
+            return
+        }
+
+        // 핵심 필터: 허용된 채팅방(알림 켠 방 자동 학습 또는 직접 등록)만 강제 팝업!
+        // 알림 꺼둔 채팅방은 알림센터(상단바)에만 조용히 남고 팝업/알림음이 울리지 않습니다.
+        if (!preferences.isRoomAllowed(parsed.roomName, parsed.shortcutId)) {
             return
         }
 

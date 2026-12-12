@@ -10,6 +10,8 @@ import androidx.core.app.NotificationCompat
 
 data class ParsedKakaoMessage(
     val notificationKey: String,
+    val roomName: String,
+    val shortcutId: String?,
     val displayTitle: String,
     val sender: String,
     val message: String,
@@ -128,6 +130,9 @@ object KakaoMessageParser {
             return null
         }
 
+        // 필터 기준이 되는 채팅방 이름: 단체방이면 방 이름, 1:1이면 상대방 이름
+        val roomName = if (!roomTitle.isNullOrEmpty()) roomTitle else sender
+
         // 단체 채팅방인 경우 One UI 간략 팝업에서도 채팅방 이름이 보이도록 제목 구성
         val displayTitle = if (!roomTitle.isNullOrEmpty() && !roomTitle.equals(sender, ignoreCase = true)) {
             "$sender ($roomTitle)"
@@ -141,8 +146,12 @@ object KakaoMessageParser {
             else -> sbn.postTime
         }
 
+        val shortcutId = notification.shortcutId?.trim()?.takeIf { it.isNotEmpty() }
+
         return ParsedKakaoMessage(
             notificationKey = sbn.key,
+            roomName = roomName,
+            shortcutId = shortcutId,
             displayTitle = displayTitle,
             sender = sender,
             message = messageText,
@@ -155,8 +164,8 @@ object KakaoMessageParser {
 
     /**
      * 원본 카카오톡 알림 자체가 이미 소리/진동 및 Heads-up 팝업을 발생시키고 있는지 판별합니다.
-     * - PC 카카오톡 사용 중 무음/저중요도/setSilent(true)로 내려오는 알림: false -> 강제 팝업 재생성
-     * - 모바일 단독 사용 중 카카오톡 기본 IMPORTANCE_HIGH 팝업: true -> 중복 방지 위해 스킵
+     * - PC 카카오톡 사용 중 무음/저중요도/setSilent(true)로 내려오는 알림: false
+     * - 모바일 단독 사용 중 카카오톡 기본 IMPORTANCE_HIGH 팝업: true (중복 스킵 + 자동 학습 대상)
      */
     fun isOriginalNotificationAlerting(
         sbn: StatusBarNotification,
