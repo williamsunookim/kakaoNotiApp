@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kakao_accent">#FEE500</color>
+    <color name="kakao_brown">#3C1E1E</color>
+
+    <color name="md_primary">#3C1E1E</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_surface">#F6F7F9</color>
+    <color name="md_card">#FFFFFF</color>
+    <color name="md_stroke">#E5E7EB</color>
+    <color name="text_primary">#111827</color>
+    <color name="text_secondary">#6B7280</color>
+
+    <color name="status_active">#16A34A</color>
+    <color name="status_warning">#D97706</color>
+    <color name="status_error">#DC2626</color>
+    <color name="status_inactive">#6B7280</color>
+</resources>

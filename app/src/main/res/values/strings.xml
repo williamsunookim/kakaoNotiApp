@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">카카오 알림 팝업</string>
+    <string name="service_label">카카오톡 강제 팝업 리스너</string>
+    <string name="app_subtitle">PC 카카오톡 사용 중에도 상단 팝업과 알림음을 유지합니다</string>
+
+    <!-- Status -->
+    <string name="status_active_title">서비스 작동 중</string>
+    <string name="status_active_desc">카카오톡 무음 알림을 실시간 감지하고 있습니다.</string>
+    <string name="status_paused_title">기능 일시 중지됨</string>
+    <string name="status_paused_desc">상단 스위치를 켜면 강제 팝업이 다시 작동합니다.</string>
+    <string name="status_permission_title">권한 설정 필요</string>
+    <string name="status_permission_desc">알림 접근 권한과 알림 표시 권한을 허용해 주세요.</string>
+    <string name="status_connecting_title">서비스 연결 대기 중</string>
+    <string name="status_connecting_desc">시스템에 알림 리스너 재연결을 요청 중입니다.</string>
+
+    <!-- Controls -->
+    <string name="section_controls">알림 설정</string>
+    <string name="switch_enable_title">강제 팝업 활성화</string>
+    <string name="switch_enable_desc">PC 카톡 사용 중 발생하는 무음 알림을 팝업으로 재생성</string>
+    <string name="switch_sound_title">알림음</string>
+    <string name="switch_sound_desc">기본 알림음 재생</string>
+    <string name="switch_vibration_title">진동</string>
+    <string name="switch_vibration_desc">팝업 시 진동 울림</string>
+
+    <!-- Permissions -->
+    <string name="section_permissions">권한 및 One UI 최적화</string>
+    <string name="perm_listener_title">알림 접근 권한</string>
+    <string name="perm_listener_desc">카카오톡 알림을 읽기 위한 필수 권한</string>
+    <string name="perm_post_title">알림 표시 권한</string>
+    <string name="perm_post_desc">상단 Heads-up 팝업을 띄우기 위한 필수 권한</string>
+    <string name="perm_battery_title">배터리 최적화 제외 (권장)</string>
+    <string name="perm_battery_desc">삼성 One UI 절전으로 서비스가 종료되지 않도록 보호</string>
+
+    <string name="badge_granted">허용됨</string>
+    <string name="badge_required">설정 필요</string>
+    <string name="badge_recommended">권장</string>
+
+    <!-- Actions -->
+    <string name="btn_test_notification">테스트 알림 보내기</string>
+    <string name="toast_test_sent">테스트 팝업 알림을 전송했습니다.</string>
+    <string name="toast_need_post_permission">먼저 알림 표시 권한을 허용해 주세요.</string>
+    <string name="hint_restricted_setting">※ APK 직접 설치 시 권한이 비활성화되면 [설정 &gt; 앱 &gt; 카카오 알림 팝업 &gt; 우측 상단 ⋮ &gt; 제한된 설정 허용]을 먼저 켜주세요.</string>
+
+    <!-- Notification Channels & Test -->
+    <string name="channel_sound_vibe_name">카카오톡 팝업 (알림음+진동)</string>
+    <string name="channel_sound_only_name">카카오톡 팝업 (알림음)</string>
+    <string name="channel_vibe_only_name">카카오톡 팝업 (진동)</string>
+    <string name="channel_silent_popup_name">카카오톡 팝업 (무음 팝업)</string>
+    <string name="channel_desc">PC 카카오톡 사용 중 무음 알림을 강제 Heads-up 팝업으로 표시합니다.</string>
+    <string name="test_notification_title">카카오톡 테스트 알림</string>
+    <string name="test_notification_body">상단 팝업과 설정한 알림음·진동이 정상 작동합니다.</string>
+</resources>
