@@ -2,11 +2,11 @@
 <resources>
     <string name="app_name">카카오 알림 팝업</string>
     <string name="service_label">카카오톡 강제 팝업 리스너</string>
-    <string name="app_subtitle">PC 카카오톡 사용 중에도 허용한 채팅방만 상단 팝업과 알림음을 유지합니다</string>
+    <string name="app_subtitle">PC 카카오톡 사용 중에도 직접 추가한 사람·채팅방만 상단 팝업과 알림음을 유지합니다</string>
 
     <!-- Status -->
     <string name="status_active_title">서비스 작동 중</string>
-    <string name="status_active_desc">허용된 채팅방의 무음 알림만 실시간으로 팝업합니다.</string>
+    <string name="status_active_desc">직접 등록한 대상의 무음 알림만 실시간으로 팝업합니다.</string>
     <string name="status_paused_title">기능 일시 중지됨</string>
     <string name="status_paused_desc">상단 스위치를 켜면 강제 팝업이 다시 작동합니다.</string>
     <string name="status_permission_title">권한 설정 필요</string>
@@ -17,27 +17,25 @@
     <!-- Controls -->
     <string name="section_controls">알림 설정</string>
     <string name="switch_enable_title">강제 팝업 활성화</string>
-    <string name="switch_enable_desc">PC 카톡 사용 중 허용된 채팅방의 무음 알림을 팝업으로 재생성</string>
+    <string name="switch_enable_desc">PC 카톡 사용 중 등록한 대상의 무음 알림을 팝업으로 재생성</string>
     <string name="switch_sound_title">알림음</string>
     <string name="switch_sound_desc">기본 알림음 재생</string>
     <string name="switch_vibration_title">진동</string>
     <string name="switch_vibration_desc">팝업 시 진동 울림</string>
 
-    <!-- Allowed Rooms -->
-    <string name="section_rooms">팝업 허용 채팅방</string>
-    <string name="switch_auto_learn_title">알림 켠 채팅방 자동 등록</string>
-    <string name="switch_auto_learn_desc">모바일 기본 알림이 울린 채팅방은 자동으로 허용 목록에 추가</string>
-    <string name="label_allowed_rooms">허용된 채팅방 (%1$d)</string>
-    <string name="btn_add_room">+ 직접 추가</string>
-    <string name="empty_allowed_rooms">등록된 채팅방이 없습니다.\n직접 추가하거나, PC 카톡 미사용 시 알림이 1회 울리면 자동 등록됩니다.</string>
-    <string name="label_recent_rooms">최근 감지된 채팅방 (터치해서 허용)</string>
-    <string name="dialog_add_room_title">팝업 허용 채팅방 추가</string>
-    <string name="dialog_add_room_message">1:1 채팅은 상대방 이름, 단체방은 채팅방 이름을 카카오톡에 표시되는 그대로 입력하세요.</string>
+    <!-- Allowed Contacts / Rooms -->
+    <string name="section_rooms">알림 허용 목록</string>
+    <string name="label_allowed_rooms">허용된 사람 / 채팅방 (%1$d)</string>
+    <string name="btn_add_room">+ 추가</string>
+    <string name="empty_allowed_rooms">등록된 사람이 없습니다.\n\'+ 추가\'를 눌러 팝업을 받을 사람 이름(또는 채팅방 이름)을 등록해 주세요.</string>
+    <string name="label_recent_rooms">최근 알림 온 대상 (터치해서 추가)</string>
+    <string name="dialog_add_room_title">알림 허용 대상 추가</string>
+    <string name="dialog_add_room_message">카카오톡에 표시되는 상대방 이름 또는 채팅방 이름을 정확히 입력하세요.</string>
     <string name="dialog_add_room_hint">예: 엄마, 팀장님, 가족방</string>
     <string name="dialog_add">추가</string>
     <string name="dialog_cancel">취소</string>
-    <string name="toast_room_added">허용 채팅방에 추가되었습니다.</string>
-    <string name="toast_room_removed">허용 목록에서 제외되었습니다.</string>
+    <string name="toast_room_added">알림 허용 목록에 추가되었습니다.</string>
+    <string name="toast_room_removed">알림 허용 목록에서 삭제되었습니다.</string>
 
     <!-- Permissions -->
     <string name="section_permissions">권한 및 One UI 최적화</string>
@@ -63,7 +61,7 @@
     <string name="channel_sound_only_name">카카오톡 팝업 (알림음)</string>
     <string name="channel_vibe_only_name">카카오톡 팝업 (진동)</string>
     <string name="channel_silent_popup_name">카카오톡 팝업 (무음 팝업)</string>
-    <string name="channel_desc">PC 카카오톡 사용 중 허용된 채팅방의 무음 알림을 강제 Heads-up 팝업으로 표시합니다.</string>
+    <string name="channel_desc">PC 카카오톡 사용 중 허용한 대상의 무음 알림을 강제 Heads-up 팝업으로 표시합니다.</string>
     <string name="test_notification_title">카카오톡 테스트 알림</string>
     <string name="test_notification_body">상단 팝업과 설정한 알림음·진동이 정상 작동합니다.</string>
 </resources>

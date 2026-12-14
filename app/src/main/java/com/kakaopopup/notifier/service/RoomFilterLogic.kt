@@ -1,12 +1,10 @@
 package com.kakaopopup.notifier.service
 
 /**
- * 채팅방 허용 목록 / 자동 학습 / 차단 목록 매칭을 담당하는 순수 Kotlin 로직.
- * 메시지 원문은 다루지 않고 채팅방 이름과 대화 shortcutId만 처리합니다.
+ * 사용자가 직접 등록한 알림 허용 대상(사람 이름 또는 채팅방 이름) 매칭 로직.
+ * 자동 추가 없이 수동 등록된 목록만 기준으로 판단합니다.
  */
 object RoomFilterLogic {
-
-    private const val PAIR_DELIMITER = "\u001F"
 
     fun normalizeName(name: String): String = name.trim()
 
@@ -16,47 +14,21 @@ object RoomFilterLogic {
         return normA.isNotEmpty() && normA.equals(normB, ignoreCase = true)
     }
 
-    fun encodeShortcutPair(shortcutId: String, roomName: String): String {
-        return "${shortcutId.trim()}$PAIR_DELIMITER${normalizeName(roomName)}"
-    }
-
-    fun decodeShortcutPair(entry: String): Pair<String, String>? {
-        val idx = entry.indexOf(PAIR_DELIMITER)
-        if (idx <= 0 || idx >= entry.length - 1) return null
-        val shortcutId = entry.substring(0, idx).trim()
-        val roomName = entry.substring(idx + 1).trim()
-        if (shortcutId.isEmpty() || roomName.isEmpty()) return null
-        return shortcutId to roomName
-    }
-
+    /**
+     * 보낸 사람 이름(sender) 또는 채팅방 이름(roomName)이
+     * 사용자가 등록한 허용 목록에 포함되면 true를 반환합니다.
+     */
     fun isAllowed(
         roomName: String,
-        shortcutId: String?,
-        allowedRooms: Set<String>,
-        allowedShortcutPairs: Set<String>
+        sender: String,
+        allowedNames: Set<String>
     ): Boolean {
-        val normalized = normalizeName(roomName)
-        if (normalized.isEmpty()) return false
-
-        if (allowedRooms.any { matchesName(it, normalized) }) {
-            return true
+        if (allowedNames.isEmpty()) return false
+        val normRoom = normalizeName(roomName)
+        val normSender = normalizeName(sender)
+        return allowedNames.any { allowed ->
+            (normSender.isNotEmpty() && matchesName(allowed, normSender)) ||
+                (normRoom.isNotEmpty() && matchesName(allowed, normRoom))
         }
-
-        val cleanShortcut = shortcutId?.trim().orEmpty()
-        if (cleanShortcut.isNotEmpty()) {
-            val matchedByShortcut = allowedShortcutPairs.any { entry ->
-                val pair = decodeShortcutPair(entry)
-                pair != null && pair.first == cleanShortcut
-            }
-            if (matchedByShortcut) return true
-        }
-
-        return false
-    }
-
-    fun isBlocked(roomName: String, blockedRooms: Set<String>): Boolean {
-        val normalized = normalizeName(roomName)
-        if (normalized.isEmpty()) return false
-        return blockedRooms.any { matchesName(it, normalized) }
     }
 }

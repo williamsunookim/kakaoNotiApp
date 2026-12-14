@@ -93,7 +93,6 @@ class MainActivity : AppCompatActivity() {
         binding.switchEnable.isChecked = preferences.isServiceEnabled
         binding.switchSound.isChecked = preferences.isSoundEnabled
         binding.switchVibration.isChecked = preferences.isVibrationEnabled
-        binding.switchAutoLearn.isChecked = preferences.isAutoLearnEnabled
 
         binding.switchEnable.setOnCheckedChangeListener { _, isChecked ->
             preferences.isServiceEnabled = isChecked
@@ -109,10 +108,6 @@ class MainActivity : AppCompatActivity() {
 
         binding.switchVibration.setOnCheckedChangeListener { _, isChecked ->
             preferences.isVibrationEnabled = isChecked
-        }
-
-        binding.switchAutoLearn.setOnCheckedChangeListener { _, isChecked ->
-            preferences.isAutoLearnEnabled = isChecked
         }
 
         binding.btnAddRoom.setOnClickListener {
@@ -230,23 +225,23 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshRoomLists() {
-        val allowedRooms = preferences.getAllowedRooms()
-        binding.tvAllowedRoomsHeader.text = getString(R.string.label_allowed_rooms, allowedRooms.size)
+        val allowedNames = preferences.getAllowedNames()
+        binding.tvAllowedRoomsHeader.text = getString(R.string.label_allowed_rooms, allowedNames.size)
 
         binding.chipGroupAllowed.removeAllViews()
-        if (allowedRooms.isEmpty()) {
+        if (allowedNames.isEmpty()) {
             binding.tvAllowedRoomsEmpty.visibility = View.VISIBLE
             binding.chipGroupAllowed.visibility = View.GONE
         } else {
             binding.tvAllowedRoomsEmpty.visibility = View.GONE
             binding.chipGroupAllowed.visibility = View.VISIBLE
-            allowedRooms.forEach { roomName ->
+            allowedNames.forEach { targetName ->
                 val chip = Chip(this).apply {
-                    text = roomName
+                    text = targetName
                     isCloseIconVisible = true
                     isCheckable = false
                     setOnCloseIconClickListener {
-                        preferences.removeAllowedRoom(roomName)
+                        preferences.removeAllowedName(targetName)
                         ServiceState.notifyRoomsChanged()
                         Toast.makeText(this@MainActivity, R.string.toast_room_removed, Toast.LENGTH_SHORT).show()
                     }
@@ -256,7 +251,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val unallowedRecent = ServiceState.recentRoomNames.value.filter { recent ->
-            allowedRooms.none { allowed -> RoomFilterLogic.matchesName(allowed, recent) }
+            allowedNames.none { allowed -> RoomFilterLogic.matchesName(allowed, recent) }
         }
 
         binding.chipGroupRecent.removeAllViews()
@@ -264,12 +259,12 @@ class MainActivity : AppCompatActivity() {
             binding.layoutRecentRooms.visibility = View.GONE
         } else {
             binding.layoutRecentRooms.visibility = View.VISIBLE
-            unallowedRecent.forEach { roomName ->
+            unallowedRecent.forEach { targetName ->
                 val chip = Chip(this).apply {
-                    text = "+ $roomName"
+                    text = "+ $targetName"
                     isCheckable = false
                     setOnClickListener {
-                        preferences.allowRoom(roomName)
+                        preferences.addAllowedName(targetName)
                         ServiceState.notifyRoomsChanged()
                         Toast.makeText(this@MainActivity, R.string.toast_room_added, Toast.LENGTH_SHORT).show()
                     }
@@ -298,7 +293,7 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton(R.string.dialog_add) { _, _ ->
                 val name = editText.text?.toString()?.trim().orEmpty()
                 if (name.isNotEmpty()) {
-                    preferences.allowRoom(name)
+                    preferences.addAllowedName(name)
                     ServiceState.notifyRoomsChanged()
                     Toast.makeText(this, R.string.toast_room_added, Toast.LENGTH_SHORT).show()
                 }

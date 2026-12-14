@@ -11,7 +11,6 @@ import androidx.core.app.NotificationCompat
 data class ParsedKakaoMessage(
     val notificationKey: String,
     val roomName: String,
-    val shortcutId: String?,
     val displayTitle: String,
     val sender: String,
     val message: String,
@@ -146,12 +145,9 @@ object KakaoMessageParser {
             else -> sbn.postTime
         }
 
-        val shortcutId = notification.shortcutId?.trim()?.takeIf { it.isNotEmpty() }
-
         return ParsedKakaoMessage(
             notificationKey = sbn.key,
             roomName = roomName,
-            shortcutId = shortcutId,
             displayTitle = displayTitle,
             sender = sender,
             message = messageText,
